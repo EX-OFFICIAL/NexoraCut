@@ -9,7 +9,21 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      - run: unzip -o NexoraCut.zip && cd NexoraCut && gradle assembleDebug
+      - name: Build
+        run: |
+          unzip -o NexoraCut.zip
+          cd NexoraCut
+          if ! gradle assembleDebug > build.log 2>&1; then
+            cat build.log
+            {
+              echo '### Build errors'
+              echo '```'
+              grep -E '^e: |error:' build.log | sed 's|file://.*/com/nexora/cut/||' | head -30 || true
+              grep -A12 'What went wrong' build.log | head -30 || true
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: NexoraCut-apk
