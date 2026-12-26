@@ -10,16 +10,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
       - name: Build
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          echo "base64=${#KEYSTORE_BASE64} password=${#KEYSTORE_PASSWORD}"
-          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/nexora.p12"
-          export KEYSTORE_FILE="$RUNNER_TEMP/nexora.p12"
           unzip -o NexoraCut.zip
           cd NexoraCut
-          if ! gradle assembleRelease > build.log 2>&1; then
+          if ! gradle assembleDebug > build.log 2>&1; then
             cat build.log
             {
               echo '### Build errors'
@@ -33,4 +27,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: NexoraCut-apk
-          path: NexoraCut/app/build/outputs/apk/release/app-release.apk
+          path: NexoraCut/app/build/outputs/apk/debug/app-debug.apk
